@@ -1,6 +1,7 @@
 import { User } from '../../../domain/entities/User';
 import { IUserRepository } from '../../../domain/repositories/IUserRepository';
 import { Password } from '../../../domain/value-objects/Password';
+import { IHashGenerator } from '../../gateways/IHashGenerator';
 
 export interface RegisterFirstAccessInput {
   fullName: string;
@@ -13,25 +14,33 @@ export interface RegisterFirstAccessInput {
 }
 
 export class RegisterFirstAccessUseCase {
-  constructor(private readonly userRepository: IUserRepository) {}
+  constructor(
+    private readonly userRepository: IUserRepository,
+    private readonly hashGenerator: IHashGenerator
+  ) {}
 
   async execute(input: RegisterFirstAccessInput): Promise<User> {
     if (input.password !== input.passwordConfirmation) {
       throw new Error('A senha e a confirmação de senha não coincidem.');
     }
 
-    const existingUser = await this.userRepository.findByEmail(input.email);
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const existingUser = await this.userRepository.findByEmail(normalizedEmail);
     if (existingUser) {
       throw new Error('Já existe um cadastro registrado com este e-mail.');
     }
 
-    const strongPassword = Password.create(input.password);
+    // 1. Valida as regras de senha forte no domínio
+    Password.create(input.password);
+
+    // 2. Gera o hash criptográfico irreversível antes de salvar
+    const passwordHash = await this.hashGenerator.hash(input.password);
 
     const user = User.registerFirstAccess({
       fullName: input.fullName,
       birthDate: input.birthDate,
-      email: input.email,
-      password: strongPassword,
+      email: normalizedEmail,
+      password: Password.fromHash(passwordHash),
       cargo: input.cargo,
       uncao: input.uncao,
     });

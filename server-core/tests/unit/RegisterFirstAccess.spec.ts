@@ -1,16 +1,25 @@
 import { RegisterFirstAccessUseCase } from '../../src/application/use-cases/auth/RegisterFirstAccessUseCase';
+import { IHashGenerator } from '../../src/application/gateways/IHashGenerator';
 import { InMemoryUserRepository } from '../repositories/InMemoryUserRepository';
+
+class FakeHashGenerator implements IHashGenerator {
+  async hash(plaintext: string): Promise<string> {
+    return `hashed_${plaintext}`;
+  }
+}
 
 describe('Fluxo de Primeiro Acesso (RegisterFirstAccessUseCase)', () => {
   let userRepository: InMemoryUserRepository;
+  let hashGenerator: FakeHashGenerator;
   let sut: RegisterFirstAccessUseCase;
 
   beforeEach(() => {
     userRepository = new InMemoryUserRepository();
-    sut = new RegisterFirstAccessUseCase(userRepository);
+    hashGenerator = new FakeHashGenerator();
+    sut = new RegisterFirstAccessUseCase(userRepository, hashGenerator);
   });
 
-  it('deve registrar uma solicitação de primeiro acesso válida com status PENDING e sem código interno', async () => {
+  it('deve registrar uma solicitação de primeiro acesso válida com status PENDING, senha em hash e sem código interno', async () => {
     const result = await sut.execute({
       fullName: 'João Silva',
       birthDate: new Date('1995-05-10'),
@@ -23,6 +32,7 @@ describe('Fluxo de Primeiro Acesso (RegisterFirstAccessUseCase)', () => {
 
     expect(result.status).toBe('PENDING');
     expect(result.internalCode).toBeNull();
+    expect(result.password.getValue()).toBe('hashed_Senha@123');
     expect(userRepository.users).toHaveLength(1);
   });
 

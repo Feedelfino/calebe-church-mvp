@@ -18,6 +18,13 @@ export class Password {
     return new Password(rawPassword);
   }
 
+  public static fromHash(hashedValue: string): Password {
+    if (!hashedValue || hashedValue.trim().length === 0) {
+      throw new Error('Hash de senha inválido.');
+    }
+    return new Password(hashedValue);
+  }
+
   public getValue(): string {
     return this.value;
   }
