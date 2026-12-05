@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  BLOCKED
+}
+
+enum SystemRole {
+  MASTER
+  ADMIN
+  SECRETARIADO
+  OFICIAIS
+  LOUVOR
+  FINANCEIRO
+}
+
+enum ScheduleStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum TransactionType {
+  ENTRADA
+  SAIDA
+}
+
+model User {
+  id              String          @id @default(uuid())
+  internalCode    String?         @unique
+  fullName        String
+  birthDate       DateTime
+  email           String          @unique
+  passwordHash    String
+  cargo           String?
+  uncao           String?
+  role            SystemRole      @default(OFICIAIS)
+  status          UserStatus      @default(PENDING)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  requestedEvents ScheduleEvent[] @relation("EventRequester")
+  approvedEvents  ScheduleEvent[] @relation("EventApprover")
+  transactions    Transaction[]
+  sermons         Sermon[]
+  pastoralNotes   PastoralNote[]
+  auditLogs       AuditLog[]
+}
+
+model ScheduleEvent {
+  id          String         @id @default(uuid())
+  title       String
+  description String?
+  startDate   DateTime
+  endDate     DateTime
+  department  String
+  status      ScheduleStatus @default(REQUESTED)
+  requesterId String
+  approverId  String?
+  createdAt   DateTime       @default(now())
+
+  requester   User           @relation("EventRequester", fields: [requesterId], references: [id])
+  approver    User?          @relation("EventApprover", fields: [approverId], references: [id])
+}
+
+model Transaction {
+  id              String          @id @default(uuid())
+  type            TransactionType
+  amount          Decimal         @db.Decimal(10, 2)
+  transactionDate DateTime
+  description     String
+  category        String
+  receiptPath     String?
+  ocrConfidence   Float?
+  createdById     String
+  createdAt       DateTime        @default(now())
+
+  createdBy       User            @relation(fields: [createdById], references: [id])
+}
+
+model PastoralNote {
+  id         String   @id @default(uuid())
+  memberName String
+  category   String
+  summary    String
+  date       DateTime
+  leaderId   String
+  createdAt  DateTime @default(now())
+
+  leader     User     @relation(fields: [leaderId], references: [id])
+}
+
+model Sermon {
+  id          String   @id @default(uuid())
+  eventHeader String
+  title       String
+  contentJson Json
+  authorId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  author      User     @relation(fields: [authorId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+}

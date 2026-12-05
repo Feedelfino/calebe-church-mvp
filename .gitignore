@@ -21,3 +21,10 @@ instance/
 .idea/
 .DS_Store
 Thumbs.db
+node_modules/
+dist/
+.env
+
+node_modules/
+dist/
+.env
