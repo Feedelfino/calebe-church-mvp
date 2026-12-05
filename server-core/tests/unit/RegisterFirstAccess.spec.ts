@@ -1,23 +1,9 @@
 import { RegisterFirstAccessUseCase } from '../../src/application/use-cases/auth/RegisterFirstAccessUseCase';
-import { IUserRepository } from '../../src/domain/repositories/IUserRepository';
-import { User } from '../../src/domain/entities/User';
-
-// Repositório em memória (Mock) para testar a regra de negócio sem precisar de banco de dados
-class InMemoryUserRepository implements IUserRepository {
-  public users: User[] = [];
-
-  async findByEmail(email: string): Promise<User | null> {
-    return this.users.find((u) => u.email === email) || null;
-  }
-
-  async save(user: User): Promise<void> {
-    this.users.push(user);
-  }
-}
+import { InMemoryUserRepository } from '../repositories/InMemoryUserRepository';
 
 describe('Fluxo de Primeiro Acesso (RegisterFirstAccessUseCase)', () => {
   let userRepository: InMemoryUserRepository;
-  let sut: RegisterFirstAccessUseCase; // System Under Test
+  let sut: RegisterFirstAccessUseCase;
 
   beforeEach(() => {
     userRepository = new InMemoryUserRepository();
@@ -32,7 +18,7 @@ describe('Fluxo de Primeiro Acesso (RegisterFirstAccessUseCase)', () => {
       password: 'Senha@123',
       passwordConfirmation: 'Senha@123',
       cargo: 'Tesoureiro',
-      uncao: undefined, // Preencheu apenas o cargo, deve permitir
+      uncao: undefined,
     });
 
     expect(result.status).toBe('PENDING');
@@ -68,7 +54,7 @@ describe('Fluxo de Primeiro Acesso (RegisterFirstAccessUseCase)', () => {
   });
 
   it('deve rejeitar senhas fracas (menos de 8 caracteres, sem maiúscula, número ou especial)', async () => {
-    const weakPasswords = ['1234567', 'senha123!', 'Senha1234', 'Senha@abc','senha123!'];
+    const weakPasswords = ['1234567', 'senha123!', 'Senha1234', 'Senha@abc'];
 
     for (const weakPassword of weakPasswords) {
       await expect(

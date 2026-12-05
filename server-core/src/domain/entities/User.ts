@@ -2,6 +2,14 @@ import { Password } from '../value-objects/Password';
 
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'BLOCKED';
 
+export type SystemRole =
+  | 'MASTER'
+  | 'ADMIN'
+  | 'SECRETARIADO'
+  | 'OFICIAIS'
+  | 'LOUVOR'
+  | 'FINANCEIRO';
+
 export interface UserProps {
   id?: string;
   internalCode?: string | null;
@@ -11,33 +19,50 @@ export interface UserProps {
   password: Password;
   cargo?: string;
   uncao?: string;
+  role?: SystemRole;
   status?: UserStatus;
 }
 
 export class User {
   public readonly id?: string;
-  public readonly internalCode: string | null;
+  private _internalCode: string | null;
   public readonly fullName: string;
   public readonly birthDate: Date;
   public readonly email: string;
   public readonly password: Password;
   public readonly cargo?: string;
   public readonly uncao?: string;
-  public readonly status: UserStatus;
+  private _role: SystemRole;
+  private _status: UserStatus;
 
   private constructor(props: UserProps) {
     this.id = props.id;
-    this.internalCode = props.internalCode ?? null;
+    this._internalCode = props.internalCode ?? null;
     this.fullName = props.fullName;
     this.birthDate = props.birthDate;
     this.email = props.email;
     this.password = props.password;
     this.cargo = props.cargo;
     this.uncao = props.uncao;
-    this.status = props.status ?? 'PENDING';
+    this._role = props.role ?? 'OFICIAIS';
+    this._status = props.status ?? 'PENDING';
   }
 
-  public static registerFirstAccess(props: Omit<UserProps, 'status' | 'internalCode'>): User {
+  public get internalCode(): string | null {
+    return this._internalCode;
+  }
+
+  public get role(): SystemRole {
+    return this._role;
+  }
+
+  public get status(): UserStatus {
+    return this._status;
+  }
+
+  public static registerFirstAccess(
+    props: Omit<UserProps, 'status' | 'internalCode' | 'role'>
+  ): User {
     const hasCargo = Boolean(props.cargo && props.cargo.trim().length > 0);
     const hasUncao = Boolean(props.uncao && props.uncao.trim().length > 0);
 
@@ -48,7 +73,22 @@ export class User {
     return new User({
       ...props,
       internalCode: null,
+      role: 'OFICIAIS',
       status: 'PENDING',
     });
+  }
+
+  public static restore(props: UserProps): User {
+    return new User(props);
+  }
+
+  public approve(assignedRole: SystemRole, internalCode: string): void {
+    if (this._status !== 'PENDING') {
+      throw new Error('Este usuário já está ativo ou bloqueado.');
+    }
+
+    this._role = assignedRole;
+    this._internalCode = internalCode;
+    this._status = 'ACTIVE';
   }
 }
