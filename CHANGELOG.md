@@ -1,0 +1,31 @@
+# Changelog
+
+Todas as mudanças notáveis neste projeto serão documentadas neste arquivo.
+
+O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
+e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [2.0.0-alpha.1] - 2026-12-08 — Sprint 1 (Identidade, Segurança e RBAC)
+### Adicionado
+- **Fluxo de Primeiro Acesso (`RegisterFirstAccessUseCase`):** Cadastro público com validação de senha forte (mínimo 8 caracteres, maiúscula, número e caractere especial), exigência de Cargo e/ou Unção e status inicial `PENDING`.
+- **Painel Master & Aprovação (`ApproveUserUseCase`):** Fluxo restrito ao perfil `MASTER` para ativação de usuários (`ACTIVE`), atribuição de nível RBAC, geração automática de código interno sequencial (`CCB-001`, `CCB-002`...) e registro de auditoria (`AuditLog`).
+- **Autenticação Blindada (`AuthenticateUserUseCase`):** Validação anti-bot via contrato `ICaptchaVerifier`, comparação segura de hash (`IHashComparer`), normalização de e-mail e bloqueio preventivo de contas `PENDING` ou `BLOCKED`.
+- **Camada de Apresentação HTTP (`server-core/src/presentation/http/`):** Endpoints públicos (`/api/auth/first-access`, `/api/auth/login`, `/api/auth/logout`) e rota protegida (`/api/master/users/:id/approve`).
+- **Suíte de Testes Automatizados (TDD):** 6 suítes e 21 testes aprovados no Jest (5 suítes unitárias cobrindo Domínio/Aplicação/Segurança + 1 suíte de integração HTTP ponta a ponta com `supertest`).
+
+### Segurança
+- Implementação de `BcryptHasher` (criptografia irreversível de senhas) e `JwtTokenProvider` com payload mínimo (`userId`, `internalCode`, `fullName`, `role`).
+- Sessão gerenciada via Cookie `HttpOnly`, `Secure` e `SameSite=Strict` (`calebe_session`), inacessível via JavaScript / DevTools do navegador.
+- Middlewares `ensureAuthenticated` e `ensureRole` garantindo bloqueio no servidor (HTTP 401 e HTTP 403 Forbidden) contra manipulação de interface no navegador.
+
+## [2.0.0-alpha] - 2026-12-05 — Sprint 0 (Fundação e Arquitetura)
+### Planejado & Documentado
+- Criação da branch `refactor/v2-clean-architecture` e reestruturação do repositório em arquitetura híbrida (`client/` React/TS, `server-core/` Node.js/TS em Clean Architecture, `server-analytics/` Python/FastAPI e PostgreSQL)[cite: 1, 2].
+- Documentação oficial de engenharia criada em `docs/` (`01-PROPOSTA-E-ESCOPO.md`, `02-PLANEJAMENTO-E-HISTORICO.md` e `03-ARQUITETURA-E-DER.md`)[cite: 2].
+- Definição da matriz de cargos RBAC (Master, Administração, Secretariado, Oficiais, Louvor e Financeiro) e modelagem relacional do banco de dados (DER / Prisma)[cite: 2].
+
+## [1.0.0] - 2026-11-20
+### Lançado (MVP Acadêmico)
+- Estrutura inicial monolítica em Python 3.12 + Flask (padrão MVC)[cite: 2].
+- Cadastro básico de membros, agenda simples e lançamento manual de doações[cite: 2].
+- Suíte inicial de testes com Pytest e CI via GitHub Actions[cite: 2].
