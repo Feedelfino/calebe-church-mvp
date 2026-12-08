@@ -1,27 +1,32 @@
+// Configuração do gerador de tipagens TypeScript para a camada de Infraestrutura
 generator client {
   provider = "prisma-client-js"
 }
 
+// Conexão isolada via variável de ambiente (.env) para não expor credenciais no código
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
+// Controla o ciclo de moderação do Primeiro Acesso
 enum UserStatus {
   PENDING
   ACTIVE
   BLOCKED
 }
 
+// Matriz oficial de permissões RBAC do sistema
 enum SystemRole {
-  MASTER
-  ADMIN
-  SECRETARIADO
-  OFICIAIS
-  LOUVOR
-  FINANCEIRO
+  MASTER        // Presidente e TI (acesso irrestrito e aprovação de cadastros)
+  ADMIN         // Administração Geral
+  SECRETARIADO  // Gestão completa da Agenda e Mural de Recados
+  OFICIAIS      // Visualiza Agenda e solicita horários
+  LOUVOR        // Visualiza Agenda, solicita horários e acessa Cifras/VS
+  FINANCEIRO    // Gestão financeira, OCR e extratos
 }
 
+// Fluxo de aprovação de eventos na Agenda Unificada
 enum ScheduleStatus {
   REQUESTED
   APPROVED
@@ -35,13 +40,13 @@ enum TransactionType {
 
 model User {
   id              String          @id @default(uuid())
-  internalCode    String?         @unique
+  internalCode    String?         @unique // Gerado na aprovação Master (ex: CCB-001)
   fullName        String
   birthDate       DateTime
   email           String          @unique
-  passwordHash    String
-  cargo           String?
-  uncao           String?
+  passwordHash    String          // Armazena apenas o hash bcrypt (nunca senha pura)
+  cargo           String?         // Função administrativa/departamento
+  uncao           String?         // Função ministerial (ex: Presbítero, Diácono)
   role            SystemRole      @default(OFICIAIS)
   status          UserStatus      @default(PENDING)
   createdAt       DateTime        @default(now())
@@ -78,8 +83,8 @@ model Transaction {
   transactionDate DateTime
   description     String
   category        String
-  receiptPath     String?
-  ocrConfidence   Float?
+  receiptPath     String?         // Rastreabilidade para o PDF/comprovante lido pelo OCR
+  ocrConfidence   Float?          // Índice de confiança retornado pelo microserviço Python
   createdById     String
   createdAt       DateTime        @default(now())
 
@@ -89,8 +94,8 @@ model Transaction {
 model PastoralNote {
   id         String   @id @default(uuid())
   memberName String
-  category   String
-  summary    String
+  category   String   // ACONSELHAMENTO ou DISCIPULADO
+  summary    String   // Conteúdo sensível protegido por criptografia na aplicação
   date       DateTime
   leaderId   String
   createdAt  DateTime @default(now())
@@ -100,10 +105,10 @@ model PastoralNote {
 
 model Sermon {
   id          String   @id @default(uuid())
-  eventHeader String
+  eventHeader String   // Cabeçalho do culto/evento (ex: CULTO DE JOVENS)
   title       String
-  contentJson Json
-  authorId    String
+  contentJson Json     // Estrutura dos tópicos numerados e citações bíblicas
+  authorId    String   // Usado para carimbar o internalCode do pregador no rodapé do PDF
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -112,7 +117,7 @@ model Sermon {
 
 model AuditLog {
   id        String   @id @default(uuid())
-  action    String
+  action    String   // Ex: USER_APPROVED, SCHEDULE_APPROVED
   details   String
   userId    String
   createdAt DateTime @default(now())

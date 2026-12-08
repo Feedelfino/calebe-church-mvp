@@ -29,3 +29,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Estrutura inicial monolítica em Python 3.12 + Flask (padrão MVC)[cite: 2].
 - Cadastro básico de membros, agenda simples e lançamento manual de doações[cite: 2].
 - Suíte inicial de testes com Pytest e CI via GitHub Actions[cite: 2].
+## [v2.0.0-alpha.2] - Sprint 2: Persistência Real (Prisma) & Agenda Unificada
+### Adicionado
+- **Infraestrutura Prisma ORM:** Schema relacional PostgreSQL (`User`, `AuditLog`, `ScheduleEvent`, `Transaction`, `PastoralNote`, `Sermon`), cliente Singleton (`prismaClient.ts`) e repositórios reais (`PrismaUserRepository`, `PrismaAuditLogRepository`, `PrismaScheduleRepository`).
+- **Bootstrap da API:** Ponto de entrada `server-core/src/server.ts` com injeção de dependências de produção.
+- **Módulo de Agenda Unificada (TDD):** Entidade `ScheduleEvent`, `RequestScheduleUseCase` (bloqueio de choque com eventos `APPROVED`), `ApproveScheduleUseCase` (moderação restrita a `SECRETARIADO`/`ADMIN`/`MASTER` com `AuditLog`), `ScheduleController`, rotas `/api/schedules` e testes unitários/integração (9 suítes, 31 testes).
