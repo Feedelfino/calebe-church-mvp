@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { Password } from '../value-objects/Password';
 
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'BLOCKED';
@@ -72,6 +73,7 @@ export class User {
 
     return new User({
       ...props,
+      id: props.id ?? randomUUID(),
       internalCode: null,
       role: 'OFICIAIS',
       status: 'PENDING',
