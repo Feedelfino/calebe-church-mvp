@@ -34,3 +34,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Infraestrutura Prisma ORM:** Schema relacional PostgreSQL (`User`, `AuditLog`, `ScheduleEvent`, `Transaction`, `PastoralNote`, `Sermon`), cliente Singleton (`prismaClient.ts`) e repositórios reais (`PrismaUserRepository`, `PrismaAuditLogRepository`, `PrismaScheduleRepository`).
 - **Bootstrap da API:** Ponto de entrada `server-core/src/server.ts` com injeção de dependências de produção.
 - **Módulo de Agenda Unificada (TDD):** Entidade `ScheduleEvent`, `RequestScheduleUseCase` (bloqueio de choque com eventos `APPROVED`), `ApproveScheduleUseCase` (moderação restrita a `SECRETARIADO`/`ADMIN`/`MASTER` com `AuditLog`), `ScheduleController`, rotas `/api/schedules` e testes unitários/integração (9 suítes, 31 testes).
+
+## [2.0.0-alpha.3] - 2026-12-08 — Sprint 3 (Área Ministerial: Discipulado Sigiloso & Editor de Sermões)
+### Adicionado
+- **Criptografia Simétrica em Repouso (`Aes256Encryptor`):** Implementação nativa `aes-256-gcm` com IV aleatório de 12 bytes e `authTag` de integridade cumprindo o contrato `ISymmetricEncryptor`.
+- **Aconselhamento & Discipulado Sigiloso:** Entidade `PastoralNote`, Casos de Uso `CreatePastoralRecordUseCase` e `ListPastoralRecordsUseCase` (descriptografando o resumo apenas para o líder autor ou perfil `MASTER`), `PrismaPastoralRepository`, `PastoralController` e rotas `/api/pastoral` protegidas por RBAC.
+- **Editor de Sermões Estruturados:** Entidade `Sermon` (cabeçalho do evento, título, tópicos numerados ordenados em `contentJson`), `CreateSermonUseCase` com carimbo automático do `internalCode` do pregador, `PrismaSermonRepository`, `SermonController` e rotas `/api/sermons`.
+- **Suíte de Testes Automatizados (TDD):** 14 suítes e 47 testes aprovados no Jest (incluindo testes de integração HTTP ponta a ponta em `MinisterialFlow.integration.spec.ts`).

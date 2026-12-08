@@ -2,11 +2,13 @@ import { createApp } from './presentation/http/app';
 import { PrismaUserRepository } from './infrastructure/database/repositories/PrismaUserRepository';
 import { PrismaAuditLogRepository } from './infrastructure/database/repositories/PrismaAuditLogRepository';
 import { PrismaScheduleRepository } from './infrastructure/database/repositories/PrismaScheduleRepository';
+import { PrismaPastoralRepository } from './infrastructure/database/repositories/PrismaPastoralRepository';
+import { PrismaSermonRepository } from './infrastructure/database/repositories/PrismaSermonRepository';
 import { BcryptHasher } from './infrastructure/security/BcryptHasher';
 import { JwtTokenProvider } from './infrastructure/security/JwtTokenProvider';
+import { Aes256Encryptor } from './infrastructure/security/Aes256Encryptor';
 import { ICaptchaVerifier } from './application/gateways/ICaptchaVerifier';
 
-// Implementação temporária para ambiente local até plugarmos Cloudflare Turnstile / reCAPTCHA
 class EnvCaptchaVerifier implements ICaptchaVerifier {
   async verify(token: string): Promise<boolean> {
     return Boolean(token && token.trim().length > 0);
@@ -14,12 +16,18 @@ class EnvCaptchaVerifier implements ICaptchaVerifier {
 }
 
 const jwtSecret = process.env.JWT_SECRET || 'dev-secret-change-in-production';
+const encryptionKey =
+  process.env.ENCRYPTION_KEY ||
+  '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const port = Number(process.env.PORT) || 3333;
 
 const app = createApp({
   userRepository: new PrismaUserRepository(),
   auditLogRepository: new PrismaAuditLogRepository(),
   scheduleRepository: new PrismaScheduleRepository(),
+  pastoralRepository: new PrismaPastoralRepository(),
+  encryptor: new Aes256Encryptor(encryptionKey),
+  sermonRepository: new PrismaSermonRepository(),
   hasher: new BcryptHasher(),
   tokenProvider: new JwtTokenProvider(jwtSecret),
   captchaVerifier: new EnvCaptchaVerifier(),
