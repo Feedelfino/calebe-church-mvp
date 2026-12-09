@@ -46,3 +46,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Adicionado
 - **Módulo Financeiro Blindado (`server-core/`):** Entidade `Transaction` (`ENTRADA`/`SAIDA`), `RecordTransactionUseCase` (suporte a lançamento manual e assistido por OCR com auditoria obrigatória em `AuditLog`), `GetFinancialSummaryUseCase` (cálculo monetário preciso e filtro por período), `PrismaTransactionRepository`, `HttpReceiptOcrGateway`, `FinanceController` e rotas `/api/finance` restritas a `FINANCEIRO`, `ADMIN` e `MASTER` (17 suítes e 57 testes aprovados no Jest).
 - **Microserviço Analítico & Documentos (`server-analytics/`):** API interna em Python + FastAPI com extração OCR de comprovantes/PDFs (`POST /internal/ocr`) e geração de PDF oficial de sermões (`POST /internal/sermons/pdf`) com cabeçalho do evento, tópicos numerados e carimbo automático do `authorInternalCode` no canto inferior direito (3 testes aprovados no Pytest).
+
+## [2.0.0-alpha.5] - 2026-12-08 — Sprint 5 (Front-end React/TS Mobile-First & RBAC)
+### Adicionado
+- **Arquitetura & Segurança no Front-end (`client/`):** Setup Vite + React + TypeScript + Tailwind CSS com proxy `/api` para `server-core`, cliente HTTP centralizado (`apiClient.ts`) com `credentials: 'include'` (zero JWT em `localStorage`) e `AuthContext`.
+- **Fluxos de Acesso (`LoginPage` e `FirstAccessPage`):** Login com desafio CAPTCHA (`CaptchaBox`) e solicitação de Primeiro Acesso com validação em tempo real de senha forte e exigência de Cargo e/ou Unção.
+- **Dashboard Mobile-First & RBAC (`DashboardLayout`):** Menu lateral retrátil (drawer responsivo no mobile), navegação filtrada por perfil RBAC (`RoleRoute`) e integração completa com os módulos Painel Master, Agenda Unificada, Área Pastoral Sigilosa, Editor de Sermões (com download de PDF), Tesouraria e tela institucional "Em Construção" para o Louvor.
