@@ -1,29 +1,49 @@
-name: CI - Testes Automatizados Calebe Church
+name: Calebe Church ERP CI
 
 on:
   push:
-    branches: [ "main", "feature/**" ]
+    branches: [main, refactor/v2-clean-architecture]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
 
 jobs:
-  build-and-test:
+  test-server-core:
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: ./server-core
     steps:
-      - name: Checkout do codigo
-        uses: actions/checkout@v4
-
-      - name: Configurar Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
+          node-version: '20'
+      - run: npm ci
+      - run: npx prisma generate --schema=src/infrastructure/database/prisma/schema.prisma
+      - run: npx tsc --noEmit
+      - run: npx jest
 
-      - name: Instalar dependencias
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+  test-server-analytics:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./server-analytics
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pytest -v
 
-      - name: Executar testes unitarios e de integracao com Pytest
-        run: |
-          python -m pytest -v
+  build-client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build

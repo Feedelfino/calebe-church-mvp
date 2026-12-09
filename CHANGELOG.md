@@ -52,3 +52,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Arquitetura & Segurança no Front-end (`client/`):** Setup Vite + React + TypeScript + Tailwind CSS com proxy `/api` para `server-core`, cliente HTTP centralizado (`apiClient.ts`) com `credentials: 'include'` (zero JWT em `localStorage`) e `AuthContext`.
 - **Fluxos de Acesso (`LoginPage` e `FirstAccessPage`):** Login com desafio CAPTCHA (`CaptchaBox`) e solicitação de Primeiro Acesso com validação em tempo real de senha forte e exigência de Cargo e/ou Unção.
 - **Dashboard Mobile-First & RBAC (`DashboardLayout`):** Menu lateral retrátil (drawer responsivo no mobile), navegação filtrada por perfil RBAC (`RoleRoute`) e integração completa com os módulos Painel Master, Agenda Unificada, Área Pastoral Sigilosa, Editor de Sermões (com download de PDF), Tesouraria e tela institucional "Em Construção" para o Louvor.
+
+## [2.0.0] - 2026-12-08 — Release Oficial (Sprint 6: Orquestração Docker, Seed Master & CI/CD)
+### Adicionado
+- **Orquestração Multi-Container (`docker-compose.yml`):** Dockerfiles multi-stage para `client` (Nginx), `server-core` (Node.js 20 + Prisma Migrate) e `server-analytics` (Python 3.12 + FastAPI) integrados ao PostgreSQL 16.
+- **Seed Inicial & Ambiente:** `.env.example` documentado e script idempotente `seed.ts` (`npm run seed`) para criar o primeiro usuário `MASTER` (`CCB-001`).
+- **Pipeline CI/CD (`.github/workflows/ci.yml`):** Execução automatizada de `tsc`, Jest (57 testes), Pytest (3 testes) e build de produção Vite.

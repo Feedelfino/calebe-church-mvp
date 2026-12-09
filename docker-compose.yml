@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: calebe-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-calebe_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-calebe_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-calebe_church_erp}
+    volumes:
+      - calebe_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-calebe_admin} -d ${POSTGRES_DB:-calebe_church_erp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - calebe-network
+
+  server-analytics:
+    build:
+      context: ./server-analytics
+      dockerfile: Dockerfile
+    container_name: calebe-analytics
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - calebe-network
+
+  server-core:
+    build:
+      context: ./server-core
+      dockerfile: Dockerfile
+    container_name: calebe-core
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      server-analytics:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      DATABASE_URL: postgresql://${POSTGRES_USER:-calebe_admin}:${POSTGRES_PASSWORD:-calebe_secret_2026}@postgres:5432/${POSTGRES_DB:-calebe_church_erp}?schema=public
+      JWT_SECRET: ${JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      ANALYTICS_SERVICE_URL: http://server-analytics:8000
+    networks:
+      - calebe-network
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: calebe-client
+    restart: unless-stopped
+    depends_on:
+      - server-core
+    ports:
+      - "${APP_PORT:-80}:80"
+    networks:
+      - calebe-network
+
+volumes:
+  calebe_pgdata:
+
+networks:
+  calebe-network:
+    driver: bridge

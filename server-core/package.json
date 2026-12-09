@@ -6,8 +6,15 @@
   "directories": {
     "test": "tests"
   },
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+ "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "jest",
+    "seed": "npx prisma db seed"
+  },
+  "prisma": {
+    "schema": "src/infrastructure/database/prisma/schema.prisma",
+    "seed": "ts-node src/infrastructure/database/prisma/seed.ts"
   },
   "keywords": [],
   "type": "commonjs",
@@ -30,9 +37,7 @@
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3"
-  },
-  "prisma": {
-    "schema": "src/infrastructure/database/prisma/schema.prisma"
+    "jsonwebtoken": "^9.0.3",
+    "ts-node": "^10.9.2"
   }
 }

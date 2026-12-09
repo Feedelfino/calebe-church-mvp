@@ -1,39 +1,23 @@
-# MVP da Calebe Church
+# Calebe Church ERP (v2.0.0)
 
-Sistema web responsivo desenvolvido para centralizar a gestão administrativa, financeira e assistencial da **Calebe Church** (Barueri - SP), substituindo planilhas isoladas e controles manuais por um painel único, simples e acessível pelo computador da secretaria e pelo celular dos líderes.
+Plataforma integrada de gestão eclesiástica construída em **Arquitetura Híbrida (Clean Architecture + Microserviços)**, segurança **Zero-Trust** e interface **Mobile-First**.
 
-## Problema Resolvido e Impacto (ODS 16)
-Atualmente, o controle de dízimos, ofertas, doações de cestas básicas, cadastro de membros/famílias e agenda mensal da igreja fica espalhado em planilhas separadas e anotações manuais. Este MVP unifica esses três módulos em uma interface leve e intuitiva, fortalecendo a organização interna e a transparência na prestação de contas (**ODS 16 — Paz, Justiça e Instituições Eficazes**)[cite: 5].
+## Stack e Serviços (Docker Compose)
+- **client (`client/`):** React + TypeScript + Vite + Tailwind CSS + Nginx (Proxy Reverso `/api` + SPA).
+- **server-core (`server-core/`):** Node.js + Express + TypeScript (Clean Architecture) + Prisma ORM v6.
+- **server-analytics (`server-analytics/`):** Python 3.12 + FastAPI (OCR de comprovantes e PDF oficial de sermões).
+- **postgres:** PostgreSQL 16 em rede privada isolada.
 
-## Funcionalidades do MVP
-- **Autenticação Segura (RF01):** Login restrito para o Pastor Presidente e voluntários autorizados, com senhas protegidas por hash criptográfico (`Werkzeug Security`)[cite: 5].
-- **Cadastro de Membros e Famílias (RF02):** Registro, consulta e filtro de membros da igreja e famílias acompanhadas na distribuição de cestas básicas[cite: 5].
-- **Controle Financeiro e Doações (RF03 / RF04):** Lançamento de entradas e saídas (dízimos, ofertas, doações e cestas básicas) com cálculo automático do balanço mensal[cite: 5].
-- **Agenda Mensal (RF05):** Organização cronológica de cultos, reuniões e entregas sociais[cite: 5].
+## Como Subir em Produção
+1. Copie `.env.example` para `.env` e configure suas chaves:
+   `cp .env.example .env`
+2. Suba os 4 contêineres:
+   `docker compose up -d --build`
+3. Crie o primeiro usuário `MASTER`:
+   `docker compose exec server-core npm run seed`
+4. Acesse `http://localhost` (ou a porta definida em `APP_PORT`).
 
-## Arquitetura e Tecnologias
-O projeto segue a **Arquitetura Monolítica em Camadas (padrão MVC)**, separando apresentação, regras de negócio e persistência[cite: 5]:
-- **Linguagem e Framework:** Python 3.12 + Flask 3.1[cite: 5]
-- **Interface Responsiva (View):** Jinja2 + Bootstrap 5.3[cite: 5]
-- **Persistência (Model):** Flask-SQLAlchemy 3.1 (SQLite em ambiente local / PostgreSQL em produção)[cite: 5]
-- **Segurança:** Flask-Login 0.6 + Werkzeug Security[cite: 5]
-- **Testes e CI:** Pytest + GitHub Actions
-
-## Como Executar o Projeto Localmente
-
-1. **Clone o repositório:**
-   ```bash
-   git clone [https://github.com/Feedelfino/calebe-church-mvp.git](https://github.com/Feedelfino/calebe-church-mvp.git)
-   cd calebe-church-mvphttps://github.com/Feedelfino/calebe-church-mvp
-   
-   
-2. **Crie e ative o ambiente virtual:**
-
-    * Windows (PowerShell/CMD): python -m venv venv e depois venv\Scripts\activate
-
-    * Linux/Mac: python3 -m venv venv e depois source venv/bin/activate
-
-3. **Instale as dependências:** pip install -r requirements.txt
-
-4. **Execute a aplicação:python run.py**
-Acesse no navegador: [http://127.0.0.1:5000](http://127.0.0.1:5000)
+## Testes Automatizados e CI/CD
+- **Core API:** `cd server-core && npx jest` (17 suítes, 57 testes)
+- **Analytics & OCR:** `cd server-analytics && pytest -v` (3 testes)
+- **Pipeline:** `.github/workflows/ci.yml`
