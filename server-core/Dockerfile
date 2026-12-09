@@ -36,5 +36,5 @@ COPY --from=builder /app/src/infrastructure/database/prisma ./src/infrastructure
 
 EXPOSE 3333
 
-# Aplica migrations pendentes no banco e inicia a API Core
-CMD ["sh", "-c", "npx prisma migrate deploy --schema=src/infrastructure/database/prisma/schema.prisma && node dist/server.js"]
+# Sincroniza o schema no PostgreSQL e inicia a API Core
+CMD ["sh", "-c", "npx prisma db push --schema=src/infrastructure/database/prisma/schema.prisma && node dist/src/server.js"]

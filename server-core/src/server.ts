@@ -1,3 +1,4 @@
+import { ensureInitialMasterUser } from './infrastructure/database/prisma/bootstrapMaster';
 import { createApp } from './presentation/http/app';
 import { PrismaUserRepository } from './infrastructure/database/repositories/PrismaUserRepository';
 import { PrismaAuditLogRepository } from './infrastructure/database/repositories/PrismaAuditLogRepository';
@@ -24,20 +25,33 @@ const encryptionKey =
 const analyticsUrl = process.env.ANALYTICS_SERVICE_URL || 'http://localhost:8000';
 const port = Number(process.env.PORT) || 3333;
 
+const userRepository = new PrismaUserRepository();
+const auditLogRepository = new PrismaAuditLogRepository();
+const hasher = new BcryptHasher();
+
 const app = createApp({
-  userRepository: new PrismaUserRepository(),
-  auditLogRepository: new PrismaAuditLogRepository(),
+  userRepository,
+  auditLogRepository,
   scheduleRepository: new PrismaScheduleRepository(),
   pastoralRepository: new PrismaPastoralRepository(),
   encryptor: new Aes256Encryptor(encryptionKey),
   sermonRepository: new PrismaSermonRepository(),
   transactionRepository: new PrismaTransactionRepository(),
   ocrGateway: new HttpReceiptOcrGateway(analyticsUrl),
-  hasher: new BcryptHasher(),
+  hasher,
   tokenProvider: new JwtTokenProvider(jwtSecret),
   captchaVerifier: new EnvCaptchaVerifier(),
 });
 
-app.listen(port, () => {
-  console.log(`[Calebe Church ERP - Core API] Servidor rodando na porta ${port}`);
+async function bootstrap(): Promise<void> {
+  await ensureInitialMasterUser(userRepository, auditLogRepository, hasher);
+
+  app.listen(port, () => {
+    console.log(`[Calebe Church ERP - Core API] Servidor rodando na porta ${port}`);
+  });
+}
+
+bootstrap().catch((error) => {
+  console.error('[Calebe Church ERP - Core API] Falha fatal na inicialização:', error);
+  process.exit(1);
 });
