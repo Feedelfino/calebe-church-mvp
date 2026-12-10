@@ -1,0 +1,55 @@
+databases:
+  - name: calebe-church-db
+    databaseName: calebe_church_erp
+    user: calebe_admin
+    plan: free
+
+services:
+  # 1. Microserviço Analítico (Python + FastAPI — Privado na rede interna Render)
+  - type: pserv
+    name: calebe-analytics
+    runtime: docker
+    dockerfilePath: ./server-analytics/Dockerfile
+    dockerContext: ./server-analytics
+    plan: free
+
+  # 2. Core API (Node.js + TypeScript + Clean Architecture + Prisma)
+  - type: web
+    name: calebe-core
+    runtime: docker
+    dockerfilePath: ./server-core/Dockerfile
+    dockerContext: ./server-core
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3333
+      - key: DATABASE_URL
+        fromDatabase:
+          name: calebe-church-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: ANALYTICS_SERVICE_URL
+        fromService:
+          type: pserv
+          name: calebe-analytics
+          property: hostport
+
+  # 3. Front-end SPA (React + Vite Static Site com Rewrite para API)
+  - type: web
+    name: calebe-client
+    runtime: static
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://calebe-core.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
