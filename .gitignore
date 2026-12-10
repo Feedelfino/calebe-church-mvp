@@ -1,34 +1,37 @@
-# Ambiente virtual Python
-venv/
-.venv/
-env/
+# ==========================================
+# CALEBE CHURCH ERP (v2.0) — GITIGNORE
+# ==========================================
 
-# Cache do Python e testes
+# Variáveis de Ambiente e Chaves Sensíveis (NUNCA versionar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Bancos de Dados Locais
+*.db
+*.sqlite
+*.sqlite3
+
+# Node.js / TypeScript / Front-end
+node_modules/
+dist/
+coverage/
+npm-debug.log*
+.tsbuildinfo
+
+# Python / FastAPI / Pytest
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .coverage
-htmlcov/
 
-# Banco de dados local e variáveis de ambiente
-*.db
-*.sqlite3
-instance/
-.env
-
-# Configuracoes de IDE e sistema
+# IDEs, Sistemas Operacionais e Logs
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-node_modules/
-dist/
-.env
-
-node_modules/
-dist/
-.env
-
-.venv/
-__pycache__/
-.pytest_cache/
+*.log
